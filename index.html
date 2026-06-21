@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEKDOI STORE</title>
+    
+    <link rel="apple-touch-icon" href="https://i.ibb.co/5XCmHXjC/IMG-4051.jpg">
+    <link rel="apple-touch-icon" sizes="152x152" href="https://i.ibb.co/5XCmHXjC/IMG-4051.jpg">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://i.ibb.co/5XCmHXjC/IMG-4051.jpg">
+    <meta name="apple-mobile-web-app-title" content="DEKDOI STORE">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <style>
+        /* ตั้งค่าพื้นฐานหน้าจอให้พอดีมือถือ */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #030303;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* ---------------------------------- */
+        /* 1. หน้าแรกแตะหน้าจอ (Splash Screen) โชว์ GIF ก่อนเข้า */
+        /* ---------------------------------- */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #030303;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            cursor: pointer;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        .splash-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        .splash-overlay-dark {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 2;
+        }
+
+        .splash-content {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+        }
+
+        #splash-screen.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .splash-logo {
+            font-size: 34px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.8), 0 0 30px rgba(0, 0, 0, 0.9);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .splash-logo span {
+            color: #ff0000;
+        }
+
+        .tap-text {
+            font-size: 13px;
+            color: #ffffff;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: bold;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 11px 22px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 0, 0, 0.4);
+            animation: blink 1.5s infinite;
+            display: inline-block;
+        }
+
+        @keyframes blink {
+            0% { opacity: 0.4; box-shadow: 0 0 0px rgba(255,0,0,0); }
+            50% { opacity: 1; box-shadow: 0 0 12px rgba(255, 0, 0, 0.6); color: #ff3333; }
+            100% { opacity: 0.4; box-shadow: 0 0 0px rgba(255,0,0,0); }
+        }
+
+        /* ---------------------------------- */
+        /* 2. ระบบพื้นหลัง GIF หลัก (อยู่หลังแผงควบคุม) */
+        /* ---------------------------------- */
+        .bg-gif-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .bg-gif-fixed img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(3, 3, 3, 0.75);
+            z-index: 2;
+        }
+
+        /* ---------------------------------- */
+        /* 3. กล่องเมนูหลัก DEKDOI STORE */
+        /* ---------------------------------- */
+        .panel-container {
+            width: 90%;
+            max-width: 360px;
+            background: rgba(13, 13, 13, 0.88);
+            border-radius: 24px;
+            border: 1.5px solid #ff0000;
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.4);
+            padding: 22px 18px;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 3;
+            backdrop-filter: blur(8px);
+        }
+
+        .panel-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .panel-header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #ffffff;
+            letter-spacing: 2px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .panel-header span {
+            color: #ff0000;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.6);
+        }
+
+        /* สลับหน้าเมนู (Tab System) */
+        .tab-buttons {
+            display: flex;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #222222;
+            border-radius: 10px;
+            padding: 3px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #888888;
+            padding: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.2s;
+            text-transform: uppercase;
+        }
+
+        .tab-btn.active {
+            background: #ff0000;
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(255, 0, 0, 0.4);
+        }
+
+        .menu-page {
+            display: none;
+        }
+
+        .menu-page.active {
+            display: block;
+        }
+
+        /* รายการฟังก์ชันหลัก */
+        .function-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(22, 22, 22, 0.7);
+            border: 1px solid #1a1a1a;
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .func-info .func-name {
+            font-size: 14px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .func-info .func-desc {
+            font-size: 10px;
+            color: #888888;
+            margin-top: 2px;
+        }
+
+        /* ปุ่มสวิตช์เปิด/ปิด */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333333;
+            transition: .3s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #ff0000;
+            box-shadow: 0 0 8px rgba(255, 0, 0, 0.5);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        /* หน้าตั้งค่ารุ่นมือถือ + เริ่มเกมส์ */
+        .select-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .select-group label {
+            display: block;
+            font-size: 11px;
+            color: #ff3333;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            padding-left: 3px;
+            font-weight: bold;
+        }
+
+        .custom-select {
+            width: 100%;
+            background: rgba(20, 20, 20, 0.95);
+            color: #ffffff;
+            border: 1.5px solid #222222;
+            padding: 14px;
+            font-size: 14px;
+            border-radius: 12px;
+            appearance: none;
+            -webkit-appearance: none;
+            outline: none;
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+
+        .custom-select:focus {
+            border-color: #ff0000;
+        }
+
+        .select-group::after {
+            content: '▼';
+            font-size: 10px;
+            color: #555555;
+            position: absolute;
+            right: 15px;
+            bottom: 16px;
+            pointer-events: none;
+        }
+
+        /* ปุ่มเริ่มเกมส์เปิด Potatso */
+        .btn-start-game {
+            width: 100%;
+            background: linear-gradient(180deg, #ff0000 0%, #b30000 100%);
+            color: #ffffff;
+            border: none;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 14px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .btn-start-game:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 22px rgba(255, 0, 0, 0.6);
+        }
+
+        .panel-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 10px;
+            color: #555555;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="splash-screen" onclick="enterMenu()">
+    <img class="splash-bg" src="https://i.ibb.co/fzVq1z2x/D22-AC9-BA-7-D06-4-FBA-9691-275-FD51-F2944.gif" alt="Splash Background">
+    <div class="splash-overlay-dark"></div>
+    <div class="splash-content">
+        <div class="splash-logo">DEKDOI <span>STORE</span></div>
+        <div class="tap-text">O P E N!!!</div>
+    </div>
+</div>
+
+<div class="bg-gif-fixed">
+    <img src="https://i.ibb.co/fzVq1z2x/D22-AC9-BA-7-D06-4-FBA-9691-275-FD51-F2944.gif" alt="FERD BACKGROUND">
+</div>
+
+<div class="bg-overlay"></div>
+
+<div class="panel-container">
+    
+    <div class="panel-header">
+        <h1>DEKDOI <span>STORE</span></h1>
+    </div>
+
+    <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchPage('functions', this)">ฟังก์ชันหลัก</button>
+        <button class="tab-btn" onclick="switchPage('device-settings', this)">เริ่มเกมส์</button>
+    </div>
+
+    <div id="page-functions" class="menu-page active">
+        <div class="function-row">
+            <div class="func-info">
+                <div class="func-name">📡 เสาอากาศ</div>
+                <div class="func-desc">Lock Target Auto Headshot</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="aimbot-toggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="function-row">
+            <div class="func-info">
+                <div class="func-name">🛡️ กันดำ</div>
+                <div class="func-desc">Bypass Blacklist Server</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="antibla-toggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="function-row">
+            <div class="func-info">
+                <div class="func-name">🔒 กันแบน</div>
+                <div class="func-desc">Anti-Ban Security Protection</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="antiban-toggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="function-row">
+            <div class="func-info">
+                <div class="func-name">⚡ บูส FPS</div>
+                <div class="func-desc">Maximize Gaming Performance (90-120 FPS)</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="fps-toggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <div id="page-device-settings" class="menu-page">
+        <div class="select-group">
+            <label>⚙️ ฟังก์ชันมือถือ IOS</label>
+            <select class="custom-select" id="device-select">
+                <option value="" disabled selected hidden>เลือกรุ่น ทรศ ของคุณ</option>
+                
+                <optgroup label="📱 อุปกรณ์ iOS">
+                    <option value="iphone-17">iPhone 17</option>    
+                    <option value="iphone-16">iPhone 16</option>
+                    <option value="iphone-15">iPhone 15</option>
+                    <option value="iphone-14">iPhone 14</option>
+                    <option value="iphone-13">iPhone 13</option>
+                    <option value="iphone-12">iPhone 12</option>
+                    <option value="iphone-11">iPhone 11</option>
+                    <option value="ipad">iPad</option>
+                </optgroup>
+
+                <optgroup 
+
+                </optgroup>
+            </select>
+        </div>
+
+        <button class="btn-start-game" onclick="launchPotatso()">START GAME</button>
+    </div>
+
+    <div class="panel-footer">
+        BY: @ TikTok : DEKDOI STORE • V2
+    </div>
+
+</div>
+
+<script>
+    // สคริปต์สั่งปิดหน้าแรกเมื่อแตะหน้าจอ
+    function enterMenu() {
+        const splash = document.getElementById('splash-screen');
+        splash.classList.add('fade-out');
+    }
+
+    // สคริปต์สลับหน้าแท็บฟังก์ชัน
+    function switchPage(pageId, btn) {
+        document.querySelectorAll('.menu-page').forEach(page => {
+            page.classList.remove('active');
+        });
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.classList.remove('active');
+        });
+        document.getElementById('page-' + pageId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    // ฟังก์ชันยิงเปิดแอป Potatso ตัวจริง
+    function launchPotatso() {
+        const device = document.getElementById('device-select').value;
+        
+        if (!device) {
+            alert("กรุณาเลือกรุ่นมือถือ ทรศ ของคุณก่อนกดเริ่มเกมส์!");
+            return;
+        }
+
+        alert("กำลังบันทึกข้อมูลสูตร VIP ไปยังระบบ...\nตัวเว็บกำลังพาท่านไปเปิดแอป Potatso เพื่อรัน Proxy!");
+        window.location.href = "potatso://";
+    }
+</script>
+
+</body>
+</html>
